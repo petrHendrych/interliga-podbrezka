@@ -128,6 +128,9 @@ export default async function MoneySheetPage({ params }: PageProps) {
     unpaid: t.unpaid,
     markPaid: t.markPaid,
     markUnpaid: t.markUnpaid,
+    bonusPaid: t.bonusPaid,
+    bonusUnpaid: t.bonusUnpaid,
+    markBonusPaid: t.markBonusPaid,
     total: t.total,
     faults: t.faults,
     fine: t.fine,
@@ -137,13 +140,24 @@ export default async function MoneySheetPage({ params }: PageProps) {
   };
   const bulkTranslations = { cancel: dict.common.cancel, confirm: t.confirm, errors: t.errors };
 
-  const bulkButton = (targets: PaymentTarget[]) => isAdmin && (
+  const paidBulkTexts = {
+    label: t.markAllPaid,
+    title: t.markAllPaidTitle,
+    description: t.markAllPaidDescription,
+  };
+  const bonusBulkTexts = {
+    label: t.markAllBonusesPaid,
+    title: t.markAllBonusesPaidTitle,
+    description: t.markAllBonusesPaidDescription,
+  };
+
+  const bulkButton = (targets: PaymentTarget[], texts = paidBulkTexts) => isAdmin && (
     <MarkAllPaidButton
       matchId={matchId}
       targets={targets}
-      label={t.markAllPaid}
-      title={t.markAllPaidTitle}
-      description={t.markAllPaidDescription}
+      label={texts.label}
+      title={texts.title}
+      description={texts.description}
       translations={bulkTranslations}
     />
   );
@@ -246,7 +260,7 @@ export default async function MoneySheetPage({ params }: PageProps) {
         ))}
       </Section>
 
-      <Section title={t.bonusesTitle} action={bulkButton(bonusTargets)}>
+      <Section title={t.bonusesTitle} action={bulkButton(bonusTargets, bonusBulkTexts)}>
         {bonusPlayers.length === 0 ? (
           <p className={`${EMPTY_STATE} lg:col-span-2`}>{t.noBonuses}</p>
         ) : (
