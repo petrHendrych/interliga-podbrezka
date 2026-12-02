@@ -5,6 +5,9 @@ import { OWN_CARD_RING, OwnBadge } from './OwnBadge';
 import { PaidStatusPill, PaidToggle, type PaidToggleLabels } from './PaidToggle';
 
 export interface PlayerMoneyCardLabels extends PaidToggleLabels {
+  bonusPaid: string;
+  bonusUnpaid: string;
+  markBonusPaid: string;
   total: string;
   faults: string;
   fine: string;
@@ -87,23 +90,32 @@ export function PlayerMoneyCard({
   const showBonus = rows.includes('bonus');
   const fine = player.calculated_fine + player.streak_fine;
   const isMinor = player.substitution_role === 'minor';
-  const toggleLabels: PaidToggleLabels = {
-    paid: labels.paid,
-    unpaid: labels.unpaid,
-    markPaid: labels.markPaid,
-    markUnpaid: labels.markUnpaid,
+  // A bonus is paid out of the bank, a fine into it, so each row has its own wording.
+  const toggleLabels: Record<PlayerMoneyRow, PaidToggleLabels> = {
+    fine: {
+      paid: labels.paid,
+      unpaid: labels.unpaid,
+      markPaid: labels.markPaid,
+      markUnpaid: labels.markUnpaid,
+    },
+    bonus: {
+      paid: labels.bonusPaid,
+      unpaid: labels.bonusUnpaid,
+      markPaid: labels.markBonusPaid,
+      markUnpaid: labels.markUnpaid,
+    },
   };
 
-  const paymentStatus = (kind: 'fine' | 'bonus', isPaid: boolean) => (canEdit ? (
+  const paymentStatus = (kind: PlayerMoneyRow, isPaid: boolean) => (canEdit ? (
     <PaidToggle
       matchId={matchId}
       target={{ kind, userId: player.user_id }}
       isPaid={isPaid}
-      labels={toggleLabels}
+      labels={toggleLabels[kind]}
       errors={errors}
     />
   ) : (
-    <PaidStatusPill isPaid={isPaid} labels={toggleLabels} />
+    <PaidStatusPill isPaid={isPaid} labels={toggleLabels[kind]} />
   ));
 
   return (

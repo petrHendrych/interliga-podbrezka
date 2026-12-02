@@ -24,6 +24,9 @@ const labels = {
   unpaid: 'Nezaplatené',
   markPaid: 'Zaplatiť',
   markUnpaid: 'Vrátiť',
+  bonusPaid: 'Vyplatené',
+  bonusUnpaid: 'Nevyplatené',
+  markBonusPaid: 'Vyplatiť',
   total: 'Spolu',
   faults: 'Chyby',
   fine: 'Pokuta',
@@ -106,24 +109,29 @@ describe('PlayerMoneyCard', () => {
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 
-  it('renders a toggle for the fine and one for the bonus when both are owed', () => {
+  it('renders a pay toggle for the fine and a pay-out toggle for the bonus when both are owed', () => {
     renderCard();
 
-    expect(screen.getAllByRole('button', { name: labels.markPaid })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: labels.markPaid })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: labels.markBonusPaid })).toBeInTheDocument();
+    expect(screen.getByText(labels.unpaid)).toBeInTheDocument();
+    expect(screen.getByText(labels.bonusUnpaid)).toBeInTheDocument();
   });
 
   it('renders no fine toggle when nothing is owed', () => {
     renderCard({ calculated_fine: 0, streak_fine: 0 });
 
     expect(screen.getByText('0 €')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: labels.markPaid })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: labels.markPaid })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: labels.markBonusPaid })).toBeInTheDocument();
   });
 
   it('renders no bonus toggle when no bonus was earned', () => {
     renderCard({ bonus_received: 0 });
 
     expect(screen.getByText('0 €')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: labels.markPaid })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: labels.markPaid })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: labels.markBonusPaid })).not.toBeInTheDocument();
   });
 
   it('renders no toggles at all when there is no money to settle', () => {
@@ -136,7 +144,7 @@ describe('PlayerMoneyCard', () => {
     renderCard({ is_paid: true });
 
     expect(screen.getByRole('button', { name: labels.markUnpaid })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: labels.markPaid })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: labels.markBonusPaid })).toBeInTheDocument();
   });
 
   it('falls back to initials when no photo is mapped', () => {
@@ -150,7 +158,8 @@ describe('PlayerMoneyCard', () => {
 
     expect(screen.getByText('40 €')).toBeInTheDocument();
     expect(screen.getByText('712')).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: labels.markPaid })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: labels.markBonusPaid })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: labels.markPaid })).not.toBeInTheDocument();
     expect(screen.queryByText('13 €')).not.toBeInTheDocument();
     expect(screen.queryByText(labels.fine)).not.toBeInTheDocument();
     expect(screen.queryByText(labels.faults)).not.toBeInTheDocument();
@@ -166,7 +175,8 @@ describe('PlayerMoneyCard', () => {
     expect(screen.getByText('16 €')).toBeInTheDocument();
     expect(screen.getByText('40 €')).toBeInTheDocument();
     expect(screen.getByText(labels.unpaid)).toBeInTheDocument();
-    expect(screen.getByText(labels.paid)).toBeInTheDocument();
+    expect(screen.getByText(labels.bonusPaid)).toBeInTheDocument();
+    expect(screen.queryByText(labels.paid)).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -178,7 +188,7 @@ describe('PlayerMoneyCard', () => {
     );
 
     expect(screen.queryByText(labels.unpaid)).not.toBeInTheDocument();
-    expect(screen.queryByText(labels.paid)).not.toBeInTheDocument();
+    expect(screen.queryByText(labels.bonusUnpaid)).not.toBeInTheDocument();
   });
 
   it('marks the viewer\'s own card and leaves other cards unmarked', () => {
@@ -190,11 +200,11 @@ describe('PlayerMoneyCard', () => {
     expect(screen.queryByText(labels.you)).not.toBeInTheDocument();
   });
 
-  it('shows an unpaid pill for the fine and a paid pill for the bonus in the same card', () => {
+  it('shows an unpaid pill for the fine and a paid-out pill for the bonus in the same card', () => {
     renderCard({ is_bonus_paid: true });
 
     expect(screen.getByText(labels.unpaid)).toBeInTheDocument();
-    expect(screen.getByText(labels.paid)).toBeInTheDocument();
+    expect(screen.getByText(labels.bonusPaid)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: labels.markPaid })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: labels.markUnpaid })).toBeInTheDocument();
   });
