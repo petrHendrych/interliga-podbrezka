@@ -811,7 +811,7 @@ export async function getUnpaidDebtorsByUser(): Promise<UnpaidDebtorAccount[]> {
 /** Fixtures still ahead of us, for `nextHomeMatchDate()` to pick the payday out of. */
 export async function getUpcomingFixtures(from: Date): Promise<Fixture[]> {
   const rows = await sql`
-    SELECT date, is_home, team_total_score
+    SELECT date, is_home, league_id, team_total_score
     FROM matches
     WHERE date >= ${from.toISOString()}
       AND team_total_score IS NULL
@@ -821,6 +821,7 @@ export async function getUpcomingFixtures(from: Date): Promise<Fixture[]> {
   return rows.map((r) => ({
     date: r.date ? new Date(String(r.date)) : null,
     isHome: r.is_home === null ? null : Boolean(r.is_home),
+    leagueId: r.league_id === null ? null : Number(r.league_id),
     teamTotalScore: r.team_total_score === null ? null : Number(r.team_total_score),
   }));
 }

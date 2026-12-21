@@ -7,6 +7,7 @@ import {
   SEASON_OPENING_BALANCES,
   TOURNAMENT_LEAGUE_IDS,
   getAllTeamIds,
+  getDisplayRound,
   getLeagueByLeagueId,
   getLeagueConfig,
   getLeagueIdsForKey,
@@ -17,6 +18,7 @@ import {
   getSeasonOpeningBalance,
   getTeamIdsForSeason,
   getTeamScoreLimit,
+  isInterligaLeague,
   isManualMatchId,
 } from '@/lib/season-config';
 
@@ -74,6 +76,45 @@ describe('league ids', () => {
 
   it('returns an empty list for an unknown key', () => {
     expect(getLeagueIdsForKey('nonsense' as never)).toEqual([]);
+  });
+});
+
+describe('getDisplayRound', () => {
+  it.each([
+    [1000, 1],
+    [1001, 2],
+    [1002, 3],
+    [1003, 4],
+  ])('reads the cup round %i as round %i', (round, expected) => {
+    POHAR_LEAGUE_IDS.forEach((id) => expect(getDisplayRound(id, round)).toBe(expected));
+  });
+
+  it('has no round for the cup final tournament, which the API sends as plain round 1', () => {
+    POHAR_LEAGUE_IDS.forEach((id) => expect(getDisplayRound(id, 1)).toBeNull());
+  });
+
+  it('has no round for a tournament or any match stored without one', () => {
+    TOURNAMENT_LEAGUE_IDS.forEach((id) => expect(getDisplayRound(id, 0)).toBeNull());
+    expect(getDisplayRound(368, 0)).toBeNull();
+  });
+
+  it('leaves the rounds of other leagues alone', () => {
+    expect(getDisplayRound(368, 12)).toBe(12);
+    expect(getDisplayRound(undefined, 12)).toBe(12);
+  });
+});
+
+describe('isInterligaLeague', () => {
+  it('accepts the Interliga of every season', () => {
+    INTERLIGA_LEAGUE_IDS.forEach((id) => expect(isInterligaLeague(id)).toBe(true));
+  });
+
+  it.each([
+    ['the Slovak Cup', POHAR_LEAGUE_IDS],
+    ['a tournament', TOURNAMENT_LEAGUE_IDS],
+    ['a missing league', [null, undefined]],
+  ])('rejects %s', (_label, ids) => {
+    ids.forEach((id) => expect(isInterligaLeague(id)).toBe(false));
   });
 });
 

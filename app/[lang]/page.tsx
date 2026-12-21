@@ -15,7 +15,7 @@ import {
   FetchDataResult,
 } from '@/lib/home-helpers';
 import {
-  DEFAULT_SEASON_ID, SEASONS_CONFIG, getTeamScoreLimit, isCurrentSeason,
+  DEFAULT_SEASON_ID, SEASONS_CONFIG, getDisplayRound, getTeamScoreLimit, isCurrentSeason,
 } from '@/lib/season-config';
 import { SeasonLeagueFilter } from '@/components/dashboard/SeasonLeagueFilter';
 import { PlayerAvatar } from '@/components/PlayerAvatar';
@@ -310,6 +310,7 @@ export default async function Home({
           {upcomingMatches.map((match) => {
             const { isHome } = match;
             const opponentName = isHome ? match.awayName : match.homeName;
+            const round = getDisplayRound(match.leagueId, match.round);
 
             return (
               <div
@@ -322,9 +323,11 @@ export default async function Home({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      {interpolate(dict.home.roundFormat, { round: match.round })}
-                    </span>
+                    {round !== null && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        {interpolate(dict.home.roundFormat, { round })}
+                      </span>
+                    )}
                     <span className="text-sm font-bold truncate">
                       {dict.home.vs}
                       {' '}

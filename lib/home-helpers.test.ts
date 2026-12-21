@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { MatchListItem } from '@/lib/api';
 import type { PlayerSeasonBalance } from '@/lib/db-utils';
-import { INTERLIGA_LEAGUE_IDS, TOURNAMENT_LEAGUE_IDS } from '@/lib/season-config';
+import { INTERLIGA_LEAGUE_IDS, POHAR_LEAGUE_IDS, TOURNAMENT_LEAGUE_IDS } from '@/lib/season-config';
 import {
   collectBelowLimit,
   collectTeamLosses,
   eligibleForStats,
+  findNextPickupMatch,
   pickTopDonator,
   toPlayersWithStats,
 } from '@/lib/home-helpers';
@@ -156,6 +157,29 @@ describe('collectTeamLosses', () => {
 
   it('shows an empty counter from season 13 when nothing was lost', () => {
     expect(collectTeamLosses([], SEASON)).toEqual([]);
+  });
+});
+
+describe('findNextPickupMatch', () => {
+  const TODAY = new Date('2026-12-21T23:00:00Z');
+  const cup = match({ id: 1, startDate: '2026-12-30T14:00:00.000Z', leagueId: POHAR_LEAGUE_IDS[0] });
+  const tournament = match({ id: 2, startDate: '2027-01-02T12:00:00.000Z', leagueId: tournamentId });
+  const away = match({ id: 3, startDate: '2027-01-23T13:00:00.000Z', isHome: false });
+  const interliga = match({ id: 4, startDate: '2027-01-30T12:00:00.000Z' });
+
+  it('skips cup, tournament and away matches for the next Interliga home match', () => {
+    expect(findNextPickupMatch([cup, tournament, away, interliga], TODAY)?.id).toBe(4);
+  });
+
+  it('returns null when only other competitions are played at home', () => {
+    expect(findNextPickupMatch([cup, tournament, away], TODAY)).toBeNull();
+  });
+
+  it('keeps a match played today and drops one from yesterday', () => {
+    const yesterday = match({ id: 5, startDate: '2026-12-21T22:59:00.000Z' });
+    const today = match({ id: 6, startDate: '2026-12-21T23:00:00.000Z' });
+
+    expect(findNextPickupMatch([yesterday, today], TODAY)?.id).toBe(6);
   });
 });
 
