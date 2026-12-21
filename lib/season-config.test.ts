@@ -88,8 +88,13 @@ describe('team ids', () => {
     expect(getAllTeamIds().length).toBeGreaterThan(0);
   });
 
-  it('adds no team for a cup league whose team is not registered yet', () => {
-    expect(getTeamIdsForSeason(13)).toEqual([5008]);
+  it('scrapes both the Interliga and the cup registration of the current season', () => {
+    expect(getTeamIdsForSeason(13)).toEqual([5008, 5139]);
+    expect(getAllTeamIds()).toContain(5139);
+  });
+
+  it('leaves out the B team, which plays in the same cup', () => {
+    expect(getAllTeamIds()).not.toContain(5156);
   });
 
   it('returns an empty list for an unknown season', () => {
@@ -110,8 +115,11 @@ describe('getSeasonAndLeagueConfig', () => {
     expect(getSeasonAndLeagueConfig(undefined, leagueId)?.leagueId).toBe(leagueId);
   });
 
-  it('stamps a cup match by its league id while the cup has no team id', () => {
-    expect(getSeasonAndLeagueConfig(undefined, 379)).toEqual({
+  it.each([
+    ['team id', 5139, undefined],
+    ['league id', undefined, 379],
+  ])('stamps a cup match by its %s', (_, teamId, leagueId) => {
+    expect(getSeasonAndLeagueConfig(teamId, leagueId)).toEqual({
       seasonId: 13, leagueId: 379, leagueName: 'Slovenský pohár',
     });
   });

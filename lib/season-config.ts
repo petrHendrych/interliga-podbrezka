@@ -55,8 +55,7 @@ export const SEASONS_CONFIG: SeasonConfig[] = [
       },
       {
         leagueId: 379,
-        // The cup registers our team only once the first round is drawn.
-        teamIds: [],
+        teamIds: [5139],
         key: 'pohar',
         name: 'Slovenský pohár',
       },
