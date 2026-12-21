@@ -176,6 +176,25 @@ export const POHAR_LEAGUE_IDS = [...getLeagueIdsForKey('pohar'), 366];
 
 export const TOURNAMENT_LEAGUE_IDS = MANUAL_LEAGUE_KEYS.flatMap(getLeagueIdsForKey);
 
+export function isInterligaLeague(leagueId: number | null | undefined): boolean {
+  return typeof leagueId === 'number' && INTERLIGA_LEAGUE_IDS.includes(leagueId);
+}
+
+/** The results API numbers the cup's knockout rounds from 1000: 1000 is the 1st, 1001 the 2nd. */
+const CUP_FIRST_ROUND = 1000;
+
+/** Null when there is no round to show: hand-entered tournaments and the cup's final tournament. */
+export function getDisplayRound(
+  leagueId: number | null | undefined,
+  round: number,
+): number | null {
+  if (typeof leagueId === 'number' && POHAR_LEAGUE_IDS.includes(leagueId)) {
+    return round >= CUP_FIRST_ROUND ? round - CUP_FIRST_ROUND + 1 : null;
+  }
+
+  return round > 0 ? round : null;
+}
+
 export function getAllTeamIds(): number[] {
   const teamIds = new Set<number>();
   SEASONS_CONFIG.forEach((season) => {

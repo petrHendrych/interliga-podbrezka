@@ -24,7 +24,7 @@ const UNSETTLED_AFTER_DAYS = 3;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Reminds anyone still owing the bank, two days before the next home match. */
+/** Reminds anyone still owing the bank, two days before the next home Interliga match. */
 async function remindDebtors(now: Date): Promise<number> {
   const payday = nextHomeMatchDate(await getUpcomingFixtures(now), now);
   if (!isReminderDay(payday, now)) return 0;

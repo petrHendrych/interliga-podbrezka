@@ -1,6 +1,7 @@
 import { getStartOfBratislavaToday } from './dates';
+import { isInterligaLeague } from './season-config';
 
-/** Money changes hands at the alley, so the next home fixture is the deadline to settle up. */
+/** Money is collected at home Interliga matches only, so the next one is the deadline. */
 export const REMINDER_DAYS_BEFORE = 2;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -8,6 +9,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export interface Fixture {
   date: Date | null;
   isHome: boolean | null;
+  leagueId: number | null;
   /** A score means the match is already behind us. */
   teamTotalScore: number | null;
 }
@@ -24,11 +26,12 @@ export function daysUntil(date: Date, now: Date): number {
   return Math.round((to - from) / DAY_MS);
 }
 
-/** The nearest home fixture still ahead of us, or null out of season. */
+/** The nearest home Interliga fixture still ahead of us, or null out of season. */
 export function nextHomeMatchDate(fixtures: Fixture[], now: Date): Date | null {
   const upcoming = fixtures
     .filter((fixture): fixture is Fixture & { date: Date } => (
       fixture.isHome === true
+      && isInterligaLeague(fixture.leagueId)
       && fixture.date !== null
       && !Number.isNaN(fixture.date.getTime())
       && fixture.teamTotalScore === null

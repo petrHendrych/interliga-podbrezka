@@ -23,6 +23,7 @@ import {
   getTeamIdsForSeason,
   getTeamScoreLimit,
   isCurrentSeason,
+  isInterligaLeague,
 } from '@/lib/season-config';
 import { TEAM_LOSS_FIRST_SEASON_ID, isTeamLoss, isUnderLimitEligible } from '@/lib/money-rules';
 
@@ -162,6 +163,19 @@ export function collectTeamLosses(
     }));
 }
 
+/** Money is collected at home Interliga matches only. Expects the matches sorted by date. */
+export function findNextPickupMatch(
+  matches: MatchListItem[],
+  startOfToday: Date,
+): MatchListItem | null {
+  return matches.find(
+    (m) => m.isHome
+      && isInterligaLeague(m.leagueId)
+      && m.startDate
+      && parseUtcDate(m.startDate) >= startOfToday,
+  ) ?? null;
+}
+
 export interface FetchDataResult {
   upcomingMatches: MatchListItem[];
   hasFinishedMatches: boolean;
@@ -241,11 +255,7 @@ async function fetchHomeDataInternal(
       const now = new Date();
       const startOfToday = getStartOfBratislavaToday(now);
 
-      nextHomeMatch = teamMatches.find(
-        (m) => m.isHome
-          && m.startDate
-          && parseUtcDate(m.startDate) >= startOfToday,
-      ) || null;
+      nextHomeMatch = findNextPickupMatch(teamMatches, startOfToday);
 
       const firstUpcomingIdx = teamMatches.findIndex(
         (m) => m.startDate && parseUtcDate(m.startDate) >= startOfToday,
@@ -310,7 +320,7 @@ export const fetchHomeData = unstable_cache(
   ): Promise<FetchDataResult> => fetchHomeDataInternal(teamId, seasonId, leagueKey),
   // The key hashes only the arguments, so a changed `FetchDataResult` shape would keep
   // serving payloads missing the new fields. Bump the version whenever that shape changes.
-  ['home-data', 'v8'],
+  ['home-data', 'v9'],
   {
     revalidate: SYNCED_DATA_REVALIDATE_SECONDS,
     tags: ['home-data'],

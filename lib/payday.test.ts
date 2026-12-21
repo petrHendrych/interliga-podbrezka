@@ -7,6 +7,7 @@ import {
   REMINDER_DAYS_BEFORE,
   type Fixture,
 } from './payday';
+import { INTERLIGA_LEAGUE_IDS, POHAR_LEAGUE_IDS, TOURNAMENT_LEAGUE_IDS } from './season-config';
 
 // Bratislava is UTC+2 in summer, so an evening throw-off is still the same local day.
 const NOW = new Date('2026-08-16T18:00:00Z');
@@ -15,6 +16,7 @@ function fixture(overrides: Partial<Fixture> = {}): Fixture {
   return {
     date: new Date('2026-08-20T16:00:00Z'),
     isHome: true,
+    leagueId: INTERLIGA_LEAGUE_IDS[0],
     teamTotalScore: null,
     ...overrides,
   };
@@ -63,6 +65,18 @@ describe('nextHomeMatchDate', () => {
 
   it('ignores away fixtures, because nobody pays at the away alley', () => {
     expect(nextHomeMatchDate([fixture({ isHome: false })], NOW)).toBeNull();
+  });
+
+  it.each([
+    ['Slovak Cup', POHAR_LEAGUE_IDS[0]],
+    ['tournament', TOURNAMENT_LEAGUE_IDS[0]],
+    ['unassigned', null],
+  ])('skips an earlier %s home fixture for the next Interliga one', (_label, leagueId) => {
+    const other = fixture({ date: new Date('2026-08-18T16:00:00Z'), leagueId });
+    const interliga = fixture();
+
+    expect(nextHomeMatchDate([other], NOW)).toBeNull();
+    expect(nextHomeMatchDate([other, interliga], NOW)).toEqual(interliga.date);
   });
 
   it('ignores a match that has already been played', () => {
